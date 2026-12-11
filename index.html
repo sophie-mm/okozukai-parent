@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#d99a16">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="お小遣い[親]">
+<meta name="description" content="お年玉・プレゼント・おこづかいを、子どもごとに記録する親側アプリ。">
+<title>お小遣いアプリ[親側]</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="assets/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fdf6e3; --card:#fffdf7; --card2:#fbeecb; --ink:#43331a; --sub:#8a7350;
+  --gold:#d99a16; --gold-dark:#b57d0a; --gold-soft:#fbeecb;
+  --teal:#2e7d6b; --teal-soft:#dff0ea; --rose:#c2504e; --rose-soft:#fbe3e1;
+  --blue:#4f6f9e; --blue-soft:#e3ebf5; --line:#ecd9ac;
+  --shadow:0 4px 18px rgba(150,100,20,.13); --radius:20px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#241d12; --card:#322916; --card2:#3d331c; --ink:#f7ecd4; --sub:#c9b088;
+    --gold:#eab54a; --gold-dark:#f2c66d; --gold-soft:#453716;
+    --teal:#6fc7ae; --teal-soft:#23423a; --rose:#ef9a97; --rose-soft:#4a2a28;
+    --blue:#9dbfdd; --blue-soft:#2c3a4a; --line:#50401f; --shadow:0 4px 18px rgba(0,0,0,.4); }
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--bg); color:var(--ink); font-size:17px; line-height:1.55;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));}
+.wrap{max-width:480px; margin:0 auto; padding:14px 14px 96px}
+h1,h2,h3,.maru{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif}
+button{font:inherit; cursor:pointer; border:none; background:none; color:inherit; min-height:44px}
+input,select,textarea{font:inherit; width:100%; padding:13px 14px; border:2px solid var(--line);
+  border-radius:14px; background:var(--card); color:var(--ink); font-size:17px; min-height:52px}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--gold-soft); border-color:var(--gold)}
+label{display:block; font-weight:700; font-size:15px; margin:16px 0 6px}
+label .hint{font-weight:400; color:var(--sub); font-size:13px}
+.birth-row{display:grid; grid-template-columns:1.35fr 1fr 1fr; gap:8px}
+.birth-row label{margin:0 0 4px; font-size:13px; color:var(--sub)}
+.birth-row select{padding:13px 6px; font-size:15px}
+.birth-row select:disabled{opacity:.45}
+[hidden]{display:none !important}
+
+/* hero */
+.hero{display:flex; gap:14px; align-items:center; padding:8px 2px 2px}
+.hero img{width:92px; height:92px; border-radius:26px; object-fit:cover; box-shadow:var(--shadow); flex:none}
+.hero h1{font-size:24px; white-space:nowrap; font-weight:900; margin:0; line-height:1.25}
+.hero h1 .side{color:var(--gold-dark)}
+.hero .tag{color:var(--sub); font-size:14px; margin-top:4px}
+.year-total{margin-top:14px; background:var(--card); border:2px solid var(--line); border-radius:var(--radius);
+  padding:14px 18px; box-shadow:var(--shadow); display:flex; align-items:baseline; justify-content:space-between; gap:10px}
+.year-total .lbl{font-weight:700; font-size:15px}
+.year-total .amt{font-family:"Zen Maru Gothic",sans-serif; font-weight:900; font-size:28px; color:var(--gold-dark); white-space:nowrap}
+.next-bday{margin-top:12px; background:var(--teal-soft); border-radius:var(--radius); padding:13px 16px; font-size:16px}
+.next-bday b{font-family:"Zen Maru Gothic",sans-serif; font-size:18px}
+.next-bday.today{background:var(--rose-soft); text-align:center; font-size:18px}
+
+.install{background:var(--blue-soft); border-radius:var(--radius); padding:14px 16px; margin-top:14px; font-size:15px}
+.install b{font-family:"Zen Maru Gothic",sans-serif}
+.install .row{display:flex; gap:10px; margin-top:10px}
+.install .row button{flex:1}
+
+nav.tabs{position:sticky; top:0; z-index:20; display:flex; gap:6px; padding:12px 0 8px;
+  background:linear-gradient(var(--bg) 82%, transparent)}
+nav.tabs a{flex:1; text-align:center; text-decoration:none; color:var(--ink); font-weight:700;
+  font-family:"Zen Maru Gothic",sans-serif; font-size:15.5px; padding:11px 2px; border-radius:999px;
+  background:var(--card); border:2px solid var(--line); min-height:48px}
+nav.tabs a:active{background:var(--gold-soft)}
+
+section{margin-top:26px; scroll-margin-top:76px}
+.sec-head{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px}
+.sec-head h2{font-size:23px; font-weight:900; margin:0}
+.sec-head .note{color:var(--sub); font-size:13px}
+.card{background:var(--card); border:2px solid var(--line); border-radius:var(--radius);
+  padding:16px; box-shadow:var(--shadow); margin-bottom:14px}
+.empty{color:var(--sub); text-align:center; padding:22px 10px; font-size:15.5px; width:100%}
+.empty .big{font-family:"Zen Maru Gothic",sans-serif; font-weight:700; font-size:18px; color:var(--ink); display:block; margin-bottom:4px}
+
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:6px; font-weight:700;
+  font-family:"Zen Maru Gothic",sans-serif; border-radius:999px; padding:12px 20px; min-height:52px; font-size:16.5px}
+.btn-gold{background:var(--gold); color:#fff}
+@media (prefers-color-scheme: dark){ .btn-gold{color:#2b1f05} }
+.btn-gold:active{background:var(--gold-dark)}
+.btn-soft{background:var(--gold-soft); color:var(--ink)}
+.btn-line{background:var(--card); border:2px solid var(--line); color:var(--ink)}
+.btn-danger{background:var(--rose-soft); color:var(--rose)}
+.btn-block{width:100%}
+.btn-sm{min-height:46px; padding:9px 16px; font-size:15px}
+
+/* child card */
+.child-top{display:flex; align-items:flex-start; justify-content:space-between; gap:10px}
+.child-name{font-family:"Zen Maru Gothic",sans-serif; font-weight:900; font-size:24px; line-height:1.25; word-break:break-all}
+.child-meta{color:var(--sub); font-size:14.5px; margin-top:2px}
+.bday-badge{flex:none; text-align:center; background:var(--teal-soft); border-radius:16px; padding:8px 12px; min-width:86px}
+.bday-badge .d{font-family:"Zen Maru Gothic",sans-serif; font-weight:900; font-size:19px; color:var(--teal); line-height:1.2}
+.bday-badge .t{font-size:12px; color:var(--sub); font-weight:700}
+.bday-badge.soon{background:var(--rose-soft)} .bday-badge.soon .d{color:var(--rose)}
+.child-nums{display:flex; gap:10px; margin-top:14px}
+.num-box{flex:1; background:var(--gold-soft); border-radius:16px; padding:10px 12px; min-width:0}
+.num-box.teal{background:var(--teal-soft)}
+.num-box .lbl{font-size:12.5px; font-weight:700; color:var(--sub)}
+.num-box .val{font-family:"Zen Maru Gothic",sans-serif; font-weight:900; font-size:20px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.num-box .sub2{font-size:12px; color:var(--sub)}
+.type-chips{display:flex; flex-wrap:wrap; gap:7px; margin-top:12px}
+.chip{background:var(--card2); border-radius:999px; padding:6px 12px; font-size:13.5px; font-weight:700}
+.chip span{color:var(--gold-dark)}
+.child-actions{display:flex; gap:9px; margin-top:14px}
+.child-actions .btn{flex:1}
+.child-actions .btn-edit{flex:0 0 auto}
+
+/* records */
+.filter-row{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px}
+.fchip{border:2px solid var(--line); background:var(--card); border-radius:999px; padding:9px 16px;
+  font-weight:700; font-size:15px; min-height:46px; font-family:"Zen Maru Gothic",sans-serif}
+.fchip.on{background:var(--gold); border-color:var(--gold); color:#fff}
+@media (prefers-color-scheme: dark){ .fchip.on{color:#2b1f05} }
+.year-row{display:flex; align-items:center; gap:10px; margin-bottom:12px}
+.year-row label{margin:0; flex:none}
+.year-row select{flex:1}
+.rec{width:100%; text-align:left; display:flex; gap:12px; align-items:flex-start; padding:14px 16px;
+  background:var(--card); border:2px solid var(--line); border-radius:var(--radius); margin-bottom:10px; box-shadow:var(--shadow)}
+.rec:active{background:var(--gold-soft)}
+.rec-main{flex:1; min-width:0}
+.rec-top{display:flex; flex-wrap:wrap; align-items:center; gap:7px}
+.badge{font-size:12.5px; font-weight:700; border-radius:999px; padding:3px 10px; background:var(--gold-soft)}
+.badge.otoshidama{background:var(--rose-soft); color:var(--rose)}
+.badge.present{background:var(--teal-soft); color:var(--teal)}
+.badge.okozukai{background:var(--blue-soft); color:var(--blue)}
+.rec-who{font-weight:700; font-family:"Zen Maru Gothic",sans-serif}
+.rec-date{color:var(--sub); font-size:13.5px}
+.rec-item{font-weight:700; margin-top:3px; word-break:break-all}
+.rec-memo{color:var(--sub); font-size:14px; margin-top:2px; word-break:break-all; white-space:pre-wrap}
+.rec-amt{font-family:"Zen Maru Gothic",sans-serif; font-weight:900; font-size:20px; color:var(--gold-dark); white-space:nowrap; padding-top:2px}
+.list-total{text-align:right; font-weight:700; padding:4px 6px 0}
+.list-total span{font-family:"Zen Maru Gothic",sans-serif; font-size:21px; color:var(--gold-dark)}
+
+/* summary */
+.sum-row{display:flex; justify-content:space-between; align-items:baseline; gap:10px; padding:9px 2px; border-bottom:1.5px dashed var(--line)}
+.sum-row:last-child{border-bottom:none}
+.sum-row .k{font-weight:700}
+.sum-row .v{font-family:"Zen Maru Gothic",sans-serif; font-weight:900; font-size:19px; white-space:nowrap}
+.sum-row.grand .k{font-size:17px}
+.sum-row.grand .v{font-size:24px; color:var(--gold-dark)}
+.sum-child{font-family:"Zen Maru Gothic",sans-serif; font-weight:900; font-size:19px; margin-bottom:4px}
+
+/* settings */
+.note-box{background:var(--card2); border-radius:16px; padding:13px 16px; font-size:14.5px; margin-bottom:14px}
+.set-btns{display:flex; flex-direction:column; gap:10px}
+textarea.paste{min-height:96px; font-size:14px}
+.msg{margin-top:12px; font-weight:700; font-size:15px}
+.msg.ok{color:var(--teal)} .msg.ng{color:var(--rose)}
+footer{margin-top:34px; text-align:center; color:var(--sub); font-size:13px; line-height:1.8}
+
+/* bottom sheet */
+.sheet-back{position:fixed; inset:0; background:rgba(40,28,5,.45); z-index:50; display:flex; align-items:flex-end; justify-content:center}
+.sheet{background:var(--bg); width:100%; max-width:480px; max-height:92dvh; overflow-y:auto;
+  border-radius:26px 26px 0 0; padding:10px 18px calc(20px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+.sheet .grab{width:48px; height:5px; border-radius:99px; background:var(--line); margin:2px auto 10px}
+.sheet h3{font-size:22px; font-weight:900; margin:0 0 2px}
+.sheet .sub{color:var(--sub); font-size:14px}
+.sheet-actions{display:flex; gap:10px; margin-top:22px}
+.sheet-actions.sticky{position:sticky; bottom:0; background:var(--bg); padding:12px 0 6px; margin-top:14px}
+.sheet-actions .btn{flex:1}
+.amount-wrap{position:relative}
+.amount-wrap input{font-size:24px; font-weight:700; text-align:right; padding-right:52px; font-family:"Zen Maru Gothic",sans-serif}
+.amount-wrap .yen{position:absolute; right:16px; top:50%; transform:translateY(-50%); font-weight:700; color:var(--sub); font-size:18px}
+.hint-box{background:var(--teal-soft); border-radius:14px; padding:10px 14px; font-size:14.5px; margin-top:12px; font-weight:700}
+.err{color:var(--rose); font-weight:700; font-size:14.5px; margin-top:12px; min-height:1em}
+.toast{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(24px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  background:var(--ink); color:var(--bg); font-weight:700; border-radius:999px; padding:12px 22px; z-index:80;
+  box-shadow:var(--shadow); font-size:15.5px; max-width:92vw; text-align:center}
+.fab{position:fixed; right:max(16px, calc(50vw - 224px)); z-index:30;
+  bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  background:var(--gold); color:#fff; font-family:"Zen Maru Gothic",sans-serif; font-weight:900; font-size:17px;
+  border-radius:999px; padding:15px 24px; min-height:58px; box-shadow:0 8px 24px rgba(150,100,20,.4)}
+@media (prefers-color-scheme: dark){ .fab{color:#2b1f05} }
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <img src="assets/coin.webp" alt="右下の財布から矢印が伸び、羽の生えた円コインが飛んでいく絵">
+    <div>
+      <h1>お小遣いアプリ<span class="side">[親側]</span></h1>
+      <div class="tag">お年玉・プレゼント・おこづかい<br>誰にいくら渡したかの記録帳</div>
+    </div>
+  </header>
+
+  <div class="year-total">
+    <span class="lbl" id="yearTotalLbl">今年みんなに渡した合計</span>
+    <span class="amt" id="yearTotalAmt">0円</span>
+  </div>
+  <div class="next-bday" id="nextBday" hidden></div>
+
+  <div class="install" id="installBox" hidden>
+    <b>ホーム画面に追加すると、アプリのように開けます</b>
+    <div id="installText"></div>
+    <div class="row">
+      <button type="button" class="btn btn-gold btn-sm" id="installBtn" hidden>インストールする</button>
+      <button type="button" class="btn btn-line btn-sm" id="installClose">あとで</button>
+    </div>
+  </div>
+
+  <nav class="tabs" aria-label="ページ内メニュー">
+    <a href="#children">子ども</a>
+    <a href="#records">記録</a>
+    <a href="#summary">集計</a>
+    <a href="#settings">設定</a>
+  </nav>
+
+  <section id="children">
+    <div class="sec-head">
+      <h2>子ども</h2>
+      <span class="note">誕生日が近い順</span>
+    </div>
+    <div id="childList"></div>
+    <button type="button" class="btn btn-gold btn-block" id="addChildBtn">＋ 子どもを追加する</button>
+  </section>
+
+  <section id="records">
+    <div class="sec-head">
+      <h2>記録</h2>
+      <span class="note">タップで編集</span>
+    </div>
+    <div class="filter-row" id="filterRow"></div>
+    <div class="year-row">
+      <label for="yearSel">年</label>
+      <select id="yearSel"></select>
+    </div>
+    <div id="recordList"></div>
+    <div class="list-total" id="recordTotal" hidden></div>
+  </section>
+
+  <section id="summary">
+    <div class="sec-head">
+      <h2>集計</h2>
+      <span class="note" id="summaryNote"></span>
+    </div>
+    <div id="summaryBody"></div>
+  </section>
+
+  <section id="settings">
+    <div class="sec-head"><h2>設定・引き継ぎ</h2></div>
+    <div class="card">
+      <div class="note-box">
+        記録はこの端末の中だけに保存されます（アカウント不要）。
+        機種変更のときや、念のための控えに、下の「書き出す」でファイルを保存しておくと安心です。
+      </div>
+      <div class="set-btns">
+        <button type="button" class="btn btn-soft btn-block" id="exportBtn">記録を書き出す（ファイル保存）</button>
+        <button type="button" class="btn btn-line btn-block" id="copyBtn">記録をコピーする</button>
+        <button type="button" class="btn btn-line btn-block" id="importFileBtn">ファイルから読み込む</button>
+        <input type="file" id="importFile" accept=".json,application/json,text/plain" hidden>
+      </div>
+      <label for="pasteBox">貼り付けて読み込む <span class="hint">コピーした記録をここに貼り付け</span></label>
+      <textarea class="paste" id="pasteBox" placeholder="ここに貼り付け"></textarea>
+      <div class="set-btns" style="margin-top:10px">
+        <button type="button" class="btn btn-soft btn-block" id="importPasteBtn">貼り付けた記録を読み込む</button>
+      </div>
+      <div class="msg" id="setMsg" role="status"></div>
+    </div>
+  </section>
+
+  <footer>お小遣いアプリ[親側]<br>記録はこの端末の中だけに残ります</footer>
+</div>
+
+<button type="button" class="fab" id="fabAdd">＋ 記録する</button>
+<div id="sheetRoot"></div>
+<div id="toastRoot"></div>
+
+<script>
+"use strict";
+/* GitHub Pages 配布版: 直下の sw.js を登録（相対パスなのでサブパスでも動く） */
+if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(function(){}); }
+var LS_KEY = "okozukai-parent-v1";
+var TYPES = ["お年玉","誕生日プレゼント","クリスマスプレゼント","入学・卒業祝い","おこづかい","その他"];
+var state = load();
+var filterChild = "all";
+var filterYear = String(new Date().getFullYear());
+
+function sanitizeData(d){
+  /* 読み込んだ記録は、IDを作り直し、型をそろえてから使う（細工されたファイル対策） */
+  if(!d || !Array.isArray(d.children) || !Array.isArray(d.records)) return null;
+  var idMap={}, children=[];
+  d.children.forEach(function(c){
+    if(!c || typeof c.name!=="string" || !c.name.trim()) return;
+    var nid=uid(); idMap[String(c.id)]=nid;
+    /* 誕生日は ""（未登録）／"2018"／"2018-12"／"2018-12-05" のどれでもよい。
+       読めない値は未登録として扱い、子ども自体は残す */
+    children.push({ id:nid, name:c.name.slice(0,50), birth:normalizeBirth(c.birth) });
+  });
+  var records=[];
+  d.records.forEach(function(r){
+    if(!r || !idMap[String(r.childId)] || !parseDate(r.date)) return;
+    var amount=Math.max(0, Math.floor(Number(r.amount)||0));
+    if(!amount) return;
+    records.push({ id:uid(), childId:idMap[String(r.childId)],
+      type:TYPES.indexOf(r.type)>=0?r.type:"その他",
+      customType:typeof r.customType==="string"?r.customType.slice(0,50):"",
+      date:String(r.date), amount:amount,
+      item:typeof r.item==="string"?r.item.slice(0,100):"",
+      memo:typeof r.memo==="string"?r.memo.slice(0,500):"" });
+  });
+  return { children:children, records:records };
+}
+function load(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(raw){ var d = sanitizeData(JSON.parse(raw)); if(d) return d; }
+  }catch(e){}
+  return { children:[], records:[] };
+}
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
+}
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function yen(n){ return Number(n||0).toLocaleString("ja-JP") + "円"; }
+function todayStr(){ var d=new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function pad(n){ return (n<10?"0":"")+n; }
+function parseDate(s){ var p=String(s||"").split("-"); if(p.length!==3) return null;
+  var d=new Date(+p[0], +p[1]-1, +p[2]); return isNaN(d)?null:d; }
+function daysInMonth(y,m){ return new Date(y,m,0).getDate(); } /* mは1〜12 */
+/* 誕生日（部分登録OK）: "" / "2018" / "2018-12" / "2018-12-05" */
+function parseBirth(s){
+  s=String(s==null?"":s).trim(); if(!s) return null;
+  var p=s.split("-"); if(p.length>3) return null;
+  if(!/^\d{4}$/.test(p[0])) return null;
+  var y=+p[0]; if(y<1900||y>2100) return null;
+  if(p.length===1) return { y:y, m:null, d:null, precision:"year" };
+  if(!/^\d{2}$/.test(p[1])) return null;
+  var m=+p[1]; if(m<1||m>12) return null;
+  if(p.length===2) return { y:y, m:m, d:null, precision:"month" };
+  if(!/^\d{2}$/.test(p[2])) return null;
+  var d=+p[2]; if(d<1||d>daysInMonth(y,m)) return null;
+  return { y:y, m:m, d:d, precision:"full" };
+}
+function normalizeBirth(s){
+  var b=parseBirth(s); if(!b) return "";
+  if(b.precision==="year") return String(b.y);
+  if(b.precision==="month") return b.y+"-"+pad(b.m);
+  return b.y+"-"+pad(b.m)+"-"+pad(b.d);
+}
+function fmtDate(s){ var d=parseDate(s); if(!d) return esc(s);
+  var w="日月火水木金土"[d.getDay()];
+  return d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日（"+w+"）"; }
+function childById(id){ for(var i=0;i<state.children.length;i++) if(state.children[i].id===id) return state.children[i]; return null; }
+function typeLabel(r){ return r.type==="その他" && r.customType ? r.customType : r.type; }
+
+/* 年齢と次の誕生日（年月日まで分かる場合のみ） */
+function ageInfo(birth){
+  var bp=parseBirth(birth);
+  if(!bp || bp.precision!=="full") return null;
+  var b=new Date(bp.y,bp.m-1,bp.d);
+  var now=new Date(); var today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  var age=today.getFullYear()-b.getFullYear();
+  var thisYear=bdayInYear(b,today.getFullYear());
+  if(today<thisYear) age--;
+  var next=thisYear, turning=today.getFullYear()-b.getFullYear();
+  if(today>thisYear){ next=bdayInYear(b,today.getFullYear()+1); turning++; }
+  var days=Math.round((next-today)/86400000);
+  var months=(today.getFullYear()-b.getFullYear())*12+(today.getMonth()-b.getMonth());
+  if(today.getDate()<b.getDate()) months--;
+  return { age:age, months:months, days:days, turning:turning, isToday:days===0 };
+}
+function bdayInYear(b,year){
+  var m=b.getMonth(), d=b.getDate();
+  if(m===1 && d===29 && !isLeap(year)) d=28; /* うるう日生まれは平年2月28日 */
+  return new Date(year,m,d);
+}
+function isLeap(y){ return (y%4===0 && y%100!==0) || y%400===0; }
+function ageText(info){
+  if(!info) return "";
+  if(info.age<0) return "生まれる前";
+  if(info.age===0) return info.months+"か月";
+  return info.age+"歳";
+}
+/* 部分登録の表示。正確な年齢は出さず「今年○歳になる年」と言う */
+function turningText(bp){
+  var now=new Date(), turning=now.getFullYear()-bp.y;
+  if(turning<0) return "生まれる前";
+  if(turning===0){
+    if(bp.m && bp.m>now.getMonth()+1) return "今年生まれる年";
+    return "今年生まれた年";
+  }
+  return "今年"+turning+"歳になる年";
+}
+function monthsUntilBirthMonth(bp){
+  if(!bp || !bp.m) return null;
+  return (bp.m-(new Date().getMonth()+1)+12)%12;
+}
+function birthMetaText(birth){
+  var bp=parseBirth(birth); if(!bp) return "";
+  if(bp.precision==="full"){
+    var info=ageInfo(birth);
+    return bp.y+"年"+bp.m+"月"+bp.d+"日生まれ・今 "+ageText(info);
+  }
+  if(bp.precision==="month") return bp.y+"年"+bp.m+"月生まれ・"+turningText(bp);
+  return bp.y+"年生まれ・"+turningText(bp);
+}
+function birthBadgeHtml(birth){
+  var bp=parseBirth(birth); if(!bp) return "";
+  if(bp.precision==="full"){
+    var info=ageInfo(birth);
+    if(info.isToday) return '<div class="bday-badge soon"><div class="d">今日！</div><div class="t">'+info.turning+'歳の誕生日🎂</div></div>';
+    return '<div class="bday-badge'+(info.days<=30?" soon":"")+'"><div class="d">あと'+info.days+'日</div><div class="t">次の誕生日</div></div>';
+  }
+  if(bp.precision==="month"){
+    var mu=monthsUntilBirthMonth(bp);
+    if(mu===0) return '<div class="bday-badge soon"><div class="d">今月！</div><div class="t">誕生月🎂</div></div>';
+    if(mu===1) return '<div class="bday-badge soon"><div class="d">来月</div><div class="t">誕生月</div></div>';
+    return '<div class="bday-badge"><div class="d">'+bp.m+'月</div><div class="t">誕生月</div></div>';
+  }
+  var turning=new Date().getFullYear()-bp.y;
+  if(turning>0) return '<div class="bday-badge"><div class="d">今年'+turning+'歳</div><div class="t">になる年</div></div>';
+  return '<div class="bday-badge"><div class="d">今年</div><div class="t">'+(turning===0?"生まれた年":"生まれる前")+'</div></div>';
+}
+
+/* 集計ヘルパー */
+function recordsOf(childId){ return state.records.filter(function(r){ return r.childId===childId; }); }
+function sumYear(recs, year){ return recs.reduce(function(a,r){
+  return a + (String(r.date).slice(0,4)===String(year) ? Number(r.amount||0) : 0); },0); }
+function lastOtoshidama(childId){
+  var list=recordsOf(childId).filter(function(r){ return r.type==="お年玉"; })
+    .sort(function(a,b){ return a.date<b.date?1:-1; });
+  return list[0]||null;
+}
+function sortedChildren(){
+  /* 年月日が分かる子（近い順）→ 年月だけ（誕生月が近い順）→ 年だけ → 未登録 */
+  function rank(c){
+    var bp=parseBirth(c.birth);
+    if(!bp) return 3;
+    return bp.precision==="full"?0 : bp.precision==="month"?1 : 2;
+  }
+  return state.children.slice().sort(function(a,b){
+    var ra=rank(a), rb=rank(b);
+    if(ra!==rb) return ra-rb;
+    if(ra===0) return ageInfo(a.birth).days-ageInfo(b.birth).days;
+    if(ra===1) return monthsUntilBirthMonth(parseBirth(a.birth))-
+                      monthsUntilBirthMonth(parseBirth(b.birth));
+    if(ra===2) return parseBirth(b.birth).y-parseBirth(a.birth).y;
+    return String(a.name).localeCompare(String(b.name),"ja");
+  });
+}
+
+/* 描画 */
+function render(){
+  var year=new Date().getFullYear();
+  document.getElementById("yearTotalLbl").textContent=year+"年にみんなに渡した合計";
+  document.getElementById("yearTotalAmt").textContent=yen(sumYear(state.records,year));
+  document.getElementById("fabAdd").hidden=!state.children.length;
+  renderNextBday(); renderChildren(year); renderFilters(); renderRecords(); renderSummary(year);
+}
+function renderNextBday(){
+  var box=document.getElementById("nextBday");
+  var sorted=sortedChildren();
+  var full=sorted.filter(function(c){ var bp=parseBirth(c.birth);
+    return bp && bp.precision==="full"; })[0];
+  if(full){
+    var info=ageInfo(full.birth);
+    box.hidden=false;
+    if(info.isToday){
+      box.className="next-bday today";
+      box.innerHTML="🎂 今日は <b>"+esc(full.name)+"</b> の"+info.turning+"歳の誕生日です。おめでとう！";
+    }else{
+      box.className="next-bday";
+      box.innerHTML="次の誕生日は <b>"+esc(full.name)+"</b>（"+info.turning+"歳）まで あと <b>"+info.days+"日</b>";
+    }
+    return;
+  }
+  /* 年月日が分かる子がいなければ、誕生月が今月・来月の子を知らせる */
+  var soon=sorted.filter(function(c){ var bp=parseBirth(c.birth);
+    return bp && bp.precision==="month" && monthsUntilBirthMonth(bp)<=1; })[0];
+  if(soon){
+    var bp2=parseBirth(soon.birth), mu=monthsUntilBirthMonth(bp2);
+    box.hidden=false;
+    box.className="next-bday"+(mu===0?" today":"");
+    box.innerHTML=(mu===0?"🎂 今月":"来月")+"は <b>"+esc(soon.name)+"</b> の誕生月です（"+turningText(bp2)+"）";
+    return;
+  }
+  box.hidden=true;
+}
+function renderChildren(year){
+  var root=document.getElementById("childList");
+  if(!state.children.length){
+    root.innerHTML='<button type="button" class="card empty" id="emptyChild">'+
+      '<span class="big">まだ子どもが登録されていません</span>'+
+      'ここをタップして登録しましょう。名前だけでも大丈夫です。<br>誕生日は、年だけ・年と月だけでも入れられます。</button>';
+    document.getElementById("emptyChild").addEventListener("click",function(){ openChildSheet(null); });
+    return;
+  }
+  root.innerHTML=sortedChildren().map(function(c){
+    var meta=birthMetaText(c.birth);
+    var recs=recordsOf(c.id), total=sumYear(recs,year), last=lastOtoshidama(c.id);
+    var chips=TYPES.map(function(t){
+      var s=recs.reduce(function(a,r){ return a+(r.type===t&&String(r.date).slice(0,4)===String(year)?Number(r.amount||0):0); },0);
+      return s>0 ? '<span class="chip">'+esc(t)+' <span>'+yen(s)+'</span></span>' : "";
+    }).join("");
+    return '<div class="card">'+
+      '<div class="child-top"><div><div class="child-name">'+esc(c.name)+'</div>'+
+      (meta?'<div class="child-meta">'+esc(meta)+'</div>':"")+
+      '</div>'+birthBadgeHtml(c.birth)+'</div>'+
+      '<div class="child-nums">'+
+        '<div class="num-box"><div class="lbl">'+year+'年の合計</div><div class="val">'+yen(total)+'</div></div>'+
+        '<div class="num-box teal"><div class="lbl">前回のお年玉</div><div class="val">'+(last?yen(last.amount):"まだなし")+'</div>'+
+        (last?'<div class="sub2">'+esc(String(last.date).slice(0,4))+'年のお正月</div>':"")+'</div>'+
+      '</div>'+
+      (chips?'<div class="type-chips">'+chips+'</div>':"")+
+      '<div class="child-actions">'+
+        '<button type="button" class="btn btn-gold btn-sm" data-add="'+esc(c.id)+'">＋ 記録を追加</button>'+
+        '<button type="button" class="btn btn-soft btn-sm" data-see="'+esc(c.id)+'">記録を見る</button>'+
+        '<button type="button" class="btn btn-line btn-sm btn-edit" data-edit="'+esc(c.id)+'">編集</button>'+
+      '</div></div>';
+  }).join("");
+  root.querySelectorAll("[data-add]").forEach(function(el){
+    el.addEventListener("click",function(){ openRecordSheet(null, el.getAttribute("data-add")); }); });
+  root.querySelectorAll("[data-see]").forEach(function(el){
+    el.addEventListener("click",function(){
+      filterChild=el.getAttribute("data-see"); renderFilters(); renderRecords();
+      document.getElementById("records").scrollIntoView({behavior:"smooth"});
+    }); });
+  root.querySelectorAll("[data-edit]").forEach(function(el){
+    el.addEventListener("click",function(){ openChildSheet(childById(el.getAttribute("data-edit"))); }); });
+}
+function renderFilters(){
+  var row=document.getElementById("filterRow");
+  var html='<button type="button" class="fchip'+(filterChild==="all"?" on":"")+'" data-f="all">全員</button>';
+  html+=state.children.map(function(c){
+    return '<button type="button" class="fchip'+(filterChild===c.id?" on":"")+'" data-f="'+esc(c.id)+'">'+esc(c.name)+'</button>';
+  }).join("");
+  row.innerHTML=html;
+  row.querySelectorAll("[data-f]").forEach(function(el){
+    el.addEventListener("click",function(){ filterChild=el.getAttribute("data-f"); renderFilters(); renderRecords(); }); });
+  var years={}; years[new Date().getFullYear()]=1;
+  state.records.forEach(function(r){ years[String(r.date).slice(0,4)]=1; });
+  var sel=document.getElementById("yearSel");
+  var opts=Object.keys(years).sort().reverse().map(function(y){
+    return '<option value="'+esc(y)+'"'+(filterYear===y?" selected":"")+'>'+esc(y)+'年</option>'; }).join("");
+  opts+='<option value="all"'+(filterYear==="all"?" selected":"")+'>すべての年</option>';
+  sel.innerHTML=opts;
+}
+function badgeClass(t){
+  if(t==="お年玉") return "badge otoshidama";
+  if(t.indexOf("プレゼント")>=0||t.indexOf("祝い")>=0) return "badge present";
+  if(t==="おこづかい") return "badge okozukai";
+  return "badge";
+}
+function renderRecords(){
+  var root=document.getElementById("recordList"), tot=document.getElementById("recordTotal");
+  var list=state.records.filter(function(r){
+    return (filterChild==="all"||r.childId===filterChild) &&
+           (filterYear==="all"||String(r.date).slice(0,4)===filterYear);
+  }).sort(function(a,b){ return a.date===b.date ? (a.id<b.id?1:-1) : (a.date<b.date?1:-1); });
+  if(!list.length){
+    tot.hidden=true;
+    root.innerHTML='<button type="button" class="card empty" id="emptyRec">'+
+      '<span class="big">この条件の記録はまだありません</span>'+
+      (state.children.length ? 'ここをタップして、最初の記録を追加しましょう。' : '先に子どもを登録すると、記録できるようになります。')+
+      '</button>';
+    document.getElementById("emptyRec").addEventListener("click",function(){
+      if(state.children.length) openRecordSheet(null, filterChild!=="all"?filterChild:null);
+      else openChildSheet(null);
+    });
+    return;
+  }
+  root.innerHTML=list.map(function(r){
+    var c=childById(r.childId);
+    return '<button type="button" class="rec" data-rec="'+esc(r.id)+'"><span class="rec-main">'+
+      '<span class="rec-top"><span class="'+badgeClass(r.type)+'">'+esc(typeLabel(r))+'</span>'+
+      '<span class="rec-who">'+esc(c?c.name:"（削除済み）")+'</span>'+
+      '<span class="rec-date">'+fmtDate(r.date)+'</span></span>'+
+      (r.item?'<span class="rec-item" style="display:block">'+esc(r.item)+'</span>':"")+
+      (r.memo?'<span class="rec-memo" style="display:block">'+esc(r.memo)+'</span>':"")+
+      '</span><span class="rec-amt">'+yen(r.amount)+'</span></button>';
+  }).join("");
+  root.querySelectorAll("[data-rec]").forEach(function(el){
+    el.addEventListener("click",function(){
+      var r=state.records.filter(function(x){ return x.id===el.getAttribute("data-rec"); })[0];
+      if(r) openRecordSheet(r,null);
+    }); });
+  var sum=list.reduce(function(a,r){ return a+Number(r.amount||0); },0);
+  tot.hidden=false;
+  tot.innerHTML=(filterYear==="all"?"すべての年":filterYear+"年")+"の合計 <span>"+yen(sum)+"</span>（"+list.length+"件）";
+}
+function renderSummary(year){
+  document.getElementById("summaryNote").textContent=year+"年の合計";
+  var root=document.getElementById("summaryBody");
+  if(!state.children.length){
+    root.innerHTML='<div class="card empty">子どもを登録して記録すると、ここに集計が出ます。</div>';
+    return;
+  }
+  var html='<div class="card"><div class="sum-child">みんなの合計</div>'+
+    '<div class="sum-row grand"><span class="k">'+year+'年 合計</span><span class="v">'+yen(sumYear(state.records,year))+'</span></div>'+
+    TYPES.map(function(t){
+      var s=state.records.reduce(function(a,r){ return a+(r.type===t&&String(r.date).slice(0,4)===String(year)?Number(r.amount||0):0); },0);
+      return '<div class="sum-row"><span class="k">'+esc(t)+'</span><span class="v">'+yen(s)+'</span></div>';
+    }).join("")+'</div>';
+  html+=sortedChildren().map(function(c){
+    var recs=recordsOf(c.id), last=lastOtoshidama(c.id);
+    return '<div class="card"><div class="sum-child">'+esc(c.name)+'</div>'+
+      '<div class="sum-row grand"><span class="k">'+year+'年 合計</span><span class="v">'+yen(sumYear(recs,year))+'</span></div>'+
+      TYPES.map(function(t){
+        var s=recs.reduce(function(a,r){ return a+(r.type===t&&String(r.date).slice(0,4)===String(year)?Number(r.amount||0):0); },0);
+        return s>0?'<div class="sum-row"><span class="k">'+esc(t)+'</span><span class="v">'+yen(s)+'</span></div>':"";
+      }).join("")+
+      '<div class="sum-row"><span class="k">前回のお年玉</span><span class="v">'+(last?yen(last.amount)+"（"+esc(String(last.date).slice(0,4))+"年）":"まだなし")+'</span></div>'+
+      '</div>';
+  }).join("");
+  root.innerHTML=html;
+}
+
+/* ボトムシート */
+function openSheet(html){
+  var root=document.getElementById("sheetRoot");
+  root.innerHTML='<div class="sheet-back" id="sheetBack"><div class="sheet" role="dialog" aria-modal="true">'+
+    '<div class="grab"></div>'+html+'</div></div>';
+  document.getElementById("sheetBack").addEventListener("click",function(e){
+    if(e.target.id==="sheetBack") closeSheet(); });
+}
+function closeSheet(){ document.getElementById("sheetRoot").innerHTML=""; }
+function toast(text){
+  var root=document.getElementById("toastRoot");
+  root.innerHTML='<div class="toast">'+esc(text)+'</div>';
+  setTimeout(function(){ root.innerHTML=""; },2600);
+}
+function askSheet(title, body, okLabel, onOk){
+  openSheet('<h3>'+esc(title)+'</h3><div class="sub" style="margin-top:8px;font-size:16px;color:var(--ink)">'+esc(body)+'</div>'+
+    '<div class="sheet-actions sticky"><button type="button" class="btn btn-line" id="cfNo">やめる</button>'+
+    '<button type="button" class="btn btn-danger" id="cfYes">'+esc(okLabel)+'</button></div>');
+  document.getElementById("cfNo").addEventListener("click",closeSheet);
+  document.getElementById("cfYes").addEventListener("click",function(){ closeSheet(); onOk(); });
+}
+
+function openChildSheet(child){
+  var isEdit=!!child;
+  var bp=isEdit?parseBirth(child.birth):null;
+  var cy=new Date().getFullYear();
+  var years=[]; for(var y=cy;y>=cy-100;y--) years.push(y);
+  if(bp && years.indexOf(bp.y)<0) years.push(bp.y);
+  var yearOpts='<option value="">わからない</option>'+years.map(function(y){
+    return '<option value="'+y+'"'+(bp&&bp.y===y?" selected":"")+'>'+y+'年</option>'; }).join("");
+  var monthOpts='<option value="">わからない</option>';
+  for(var m=1;m<=12;m++) monthOpts+='<option value="'+m+'"'+(bp&&bp.m===m?" selected":"")+'>'+m+'月</option>';
+  openSheet('<h3>'+(isEdit?"子どもを編集":"子どもを追加")+'</h3>'+
+    '<div class="sub">名前だけでも登録できます。誕生日は、わかるところまでで大丈夫です。</div>'+
+    '<label for="cName">名前</label><input id="cName" type="text" autocomplete="off" placeholder="例：たろう" value="'+(isEdit?esc(child.name):"")+'">'+
+    '<label>誕生日 <span class="hint">年だけ／年と月だけでもOK</span></label>'+
+    '<div class="birth-row">'+
+      '<div><label for="cBirthYear">年</label><select id="cBirthYear">'+yearOpts+'</select></div>'+
+      '<div><label for="cBirthMonth">月</label><select id="cBirthMonth">'+monthOpts+'</select></div>'+
+      '<div><label for="cBirthDay">日</label><select id="cBirthDay"></select></div>'+
+    '</div>'+
+    '<div class="err" id="cErr"></div>'+
+    '<div class="sheet-actions sticky"><button type="button" class="btn btn-line" id="cCancel">やめる</button>'+
+    '<button type="button" class="btn btn-gold" id="cSave">'+(isEdit?"保存する":"追加する")+'</button></div>'+
+    (isEdit?'<div class="sheet-actions"><button type="button" class="btn btn-danger" id="cDelete">この子と記録を削除する</button></div>':""));
+  var yEl=document.getElementById("cBirthYear"),
+      mEl=document.getElementById("cBirthMonth"),
+      dEl=document.getElementById("cBirthDay");
+  function refreshBirth(keepDay){
+    var yv=yEl.value, mv=mEl.value;
+    mEl.disabled=!yv; if(!yv){ mEl.value=""; mv=""; }
+    dEl.disabled=!(yv&&mv);
+    var cur=keepDay!=null?String(keepDay):dEl.value;
+    var opts='<option value="">わからない</option>';
+    if(yv&&mv){
+      var max=daysInMonth(+yv,+mv); /* 2月29日はうるう年だけ */
+      for(var d=1;d<=max;d++) opts+='<option value="'+d+'"'+(cur===String(d)?" selected":"")+'>'+d+'日</option>';
+    }
+    dEl.innerHTML=opts;
+  }
+  yEl.addEventListener("change",function(){ refreshBirth(); });
+  mEl.addEventListener("change",function(){ refreshBirth(); });
+  refreshBirth(bp&&bp.d?bp.d:"");
+  document.getElementById("cCancel").addEventListener("click",closeSheet);
+  document.getElementById("cSave").addEventListener("click",function(){
+    var name=document.getElementById("cName").value.trim();
+    var err=document.getElementById("cErr");
+    if(!name){ err.textContent="名前を入れてください。"; return; }
+    var birth="";
+    if(yEl.value){
+      birth=yEl.value;
+      if(mEl.value){
+        birth+="-"+pad(+mEl.value);
+        if(dEl.value) birth+="-"+pad(+dEl.value);
+      }
+    }
+    if(isEdit){ child.name=name; child.birth=birth; }
+    else state.children.push({ id:uid(), name:name, birth:birth });
+    save(); closeSheet(); render();
+    toast(isEdit?"保存しました":"「"+name+"」を追加しました");
+  });
+  if(isEdit) document.getElementById("cDelete").addEventListener("click",function(){
+    var n=recordsOf(child.id).length;
+    askSheet("削除しますか？",
+      "「"+child.name+"」と、その記録"+n+"件をすべて削除します。元に戻せません。",
+      "削除する", function(){
+        state.children=state.children.filter(function(c){ return c.id!==child.id; });
+        state.records=state.records.filter(function(r){ return r.childId!==child.id; });
+        if(filterChild===child.id) filterChild="all";
+        save(); render(); toast("削除しました");
+      });
+  });
+  setTimeout(function(){ var el=document.getElementById("cName"); if(el&&!isEdit) el.focus(); },80);
+}
+
+function openRecordSheet(rec, presetChildId){
+  if(!state.children.length){ openChildSheet(null); toast("先に子どもを登録してください"); return; }
+  var isEdit=!!rec;
+  var childId=isEdit?rec.childId:(presetChildId||state.children[0].id);
+  var type=isEdit?rec.type:"お年玉";
+  openSheet('<h3>'+(isEdit?"記録を編集":"記録を追加")+'</h3>'+
+    '<div class="sub">誰に・何を・いくら渡したかを残します。</div>'+
+    '<label for="rChild">子ども</label><select id="rChild">'+
+      state.children.map(function(c){ return '<option value="'+esc(c.id)+'"'+(c.id===childId?" selected":"")+'>'+esc(c.name)+'</option>'; }).join("")+
+    '</select>'+
+    '<label for="rType">種類</label><select id="rType">'+
+      TYPES.map(function(t){ return '<option value="'+t+'"'+(t===type?" selected":"")+'>'+t+'</option>'; }).join("")+
+    '</select>'+
+    '<div id="rCustomWrap"'+(type==="その他"?"":" hidden")+'>'+
+      '<label for="rCustom">種類を自由に入力</label>'+
+      '<input id="rCustom" type="text" autocomplete="off" placeholder="例：お祝い、修学旅行のおこづかい" value="'+(isEdit?esc(rec.customType||""):"")+'"></div>'+
+    '<div class="hint-box" id="rHint" hidden></div>'+
+    '<label for="rDate">日付</label><input id="rDate" type="date" aria-label="日付" value="'+(isEdit?esc(rec.date):todayStr())+'">'+
+    '<label for="rAmount">金額</label><div class="amount-wrap">'+
+      '<input id="rAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="0" value="'+(isEdit?Number(rec.amount).toLocaleString("ja-JP"):"")+'">'+
+      '<span class="yen">円</span></div>'+
+    '<label for="rItem">品名 <span class="hint">プレゼントのとき。任意</span></label>'+
+    '<input id="rItem" type="text" autocomplete="off" placeholder="例：レゴのセット、絵本" value="'+(isEdit?esc(rec.item||""):"")+'">'+
+    '<label for="rMemo">メモ <span class="hint">任意</span></label>'+
+    '<textarea id="rMemo" rows="2" placeholder="例：おじいちゃんと半分ずつ">'+(isEdit?esc(rec.memo||""):"")+'</textarea>'+
+    '<div class="err" id="rErr"></div>'+
+    '<div class="sheet-actions sticky"><button type="button" class="btn btn-line" id="rCancel">やめる</button>'+
+    '<button type="button" class="btn btn-gold" id="rSave">'+(isEdit?"保存する":"記録する")+'</button></div>'+
+    (isEdit?'<div class="sheet-actions"><button type="button" class="btn btn-danger" id="rDelete">この記録を削除する</button></div>':""));
+
+  var amtEl=document.getElementById("rAmount");
+  amtEl.addEventListener("input",function(){
+    var digits=amtEl.value.replace(/[^0-9]/g,"").slice(0,10);
+    amtEl.value=digits?Number(digits).toLocaleString("ja-JP"):"";
+  });
+  function refreshHint(){
+    var t=document.getElementById("rType").value;
+    var cid=document.getElementById("rChild").value;
+    document.getElementById("rCustomWrap").hidden=(t!=="その他");
+    var hint=document.getElementById("rHint"), last=lastOtoshidama(cid);
+    var c=childById(cid);
+    if(t==="お年玉" && last && (!isEdit || rec.id!==last.id)){
+      hint.hidden=false;
+      hint.textContent="前回のお年玉（"+String(last.date).slice(0,4)+"年）は "+yen(last.amount)+" でした。";
+    }else if(c){
+      var info=ageInfo(c.birth), meta=birthMetaText(c.birth);
+      if(info){ hint.hidden=false;
+        hint.textContent=c.name+" は今 "+ageText(info)+"、次の誕生日まであと"+info.days+"日です。"; }
+      else if(meta){ hint.hidden=false;
+        hint.textContent=c.name+" は "+meta+"です。"; }
+      else hint.hidden=true;
+    }else hint.hidden=true;
+  }
+  document.getElementById("rType").addEventListener("change",refreshHint);
+  document.getElementById("rChild").addEventListener("change",refreshHint);
+  refreshHint();
+
+  document.getElementById("rCancel").addEventListener("click",closeSheet);
+  document.getElementById("rSave").addEventListener("click",function(){
+    var err=document.getElementById("rErr");
+    var amount=Number(amtEl.value.replace(/[^0-9]/g,"")||0);
+    var date=document.getElementById("rDate").value;
+    var t=document.getElementById("rType").value;
+    var custom=document.getElementById("rCustom").value.trim();
+    if(!parseDate(date)){ err.textContent="日付を選んでください。"; return; }
+    if(!amount){ err.textContent="金額を入れてください。"; return; }
+    if(t==="その他" && !custom){ err.textContent="種類を自由に入力してください（例：お祝い）。"; return; }
+    var data={ childId:document.getElementById("rChild").value, type:t, customType:custom,
+      date:date, amount:amount,
+      item:document.getElementById("rItem").value.trim(),
+      memo:document.getElementById("rMemo").value.trim() };
+    if(isEdit){ Object.keys(data).forEach(function(k){ rec[k]=data[k]; }); }
+    else { data.id=uid(); state.records.push(data); }
+    if(filterYear!=="all") filterYear=String(date).slice(0,4);
+    save(); closeSheet(); render();
+    toast(isEdit?"保存しました":"記録しました（"+yen(amount)+"）");
+  });
+  if(isEdit) document.getElementById("rDelete").addEventListener("click",function(){
+    askSheet("削除しますか？","この記録を削除します。元に戻せません。","削除する",function(){
+      state.records=state.records.filter(function(r){ return r.id!==rec.id; });
+      save(); render(); toast("削除しました");
+    });
+  });
+}
+
+/* 書き出し・読み込み */
+function exportText(){
+  return JSON.stringify({ app:"okozukai-parent", version:2,
+    exportedAt:new Date().toISOString(), children:state.children, records:state.records }, null, 2);
+}
+function setMsg(text, ok){
+  var el=document.getElementById("setMsg");
+  el.textContent=text; el.className="msg "+(ok?"ok":"ng");
+}
+function importData(text){
+  var d;
+  try{ d=JSON.parse(text); }catch(e){ setMsg("読み込めませんでした。記録の文字が途中で切れていないか確認してください。",false); return; }
+  d=sanitizeData(d);
+  if(!d){
+    setMsg("このファイルは、お小遣いアプリ[親側]の記録ではないようです。",false); return; }
+  askSheet("読み込みますか？",
+    "今の記録（子ども"+state.children.length+"人・記録"+state.records.length+"件）を、読み込む記録（子ども"+
+    d.children.length+"人・記録"+d.records.length+"件）に置き換えます。",
+    "置き換える", function(){
+      state={ children:d.children, records:d.records };
+      filterChild="all"; filterYear=String(new Date().getFullYear());
+      save(); render(); setMsg("読み込みました。子ども"+d.children.length+"人・記録"+d.records.length+"件です。",true);
+      toast("読み込みました");
+    });
+}
+document.getElementById("exportBtn").addEventListener("click",function(){
+  var blob=new Blob([exportText()],{type:"application/json"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="okozukai-parent-"+todayStr().replace(/-/g,"")+".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); },2000);
+  setMsg("書き出しました。ダウンロードしたファイルを大切に保管してください。",true);
+});
+document.getElementById("copyBtn").addEventListener("click",function(){
+  var text=exportText();
+  function done(){ setMsg("コピーしました。メモアプリなどに貼り付けて保管できます。",true); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){
+      document.getElementById("pasteBox").value=text;
+      setMsg("下の欄に記録を表示しました。長押しで全選択してコピーしてください。",true);
+    });
+  }else{
+    document.getElementById("pasteBox").value=text;
+    setMsg("下の欄に記録を表示しました。長押しで全選択してコピーしてください。",true);
+  }
+});
+document.getElementById("importFileBtn").addEventListener("click",function(){
+  document.getElementById("importFile").click(); });
+document.getElementById("importFile").addEventListener("change",function(e){
+  var f=e.target.files[0]; if(!f) return;
+  var reader=new FileReader();
+  reader.onload=function(){ importData(String(reader.result||"")); };
+  reader.onerror=function(){ setMsg("ファイルを読めませんでした。",false); };
+  reader.readAsText(f); e.target.value="";
+});
+document.getElementById("importPasteBtn").addEventListener("click",function(){
+  var text=document.getElementById("pasteBox").value.trim();
+  if(!text){ setMsg("先に記録を貼り付けてください。",false); return; }
+  importData(text);
+});
+
+/* ホーム画面追加の案内（ブラウザ別） */
+var deferredInstall=null;
+window.addEventListener("beforeinstallprompt",function(e){
+  e.preventDefault(); deferredInstall=e;
+  document.getElementById("installBtn").hidden=false;
+  showInstall();
+});
+function isStandalone(){
+  return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+         window.navigator.standalone===true;
+}
+function showInstall(){
+  if(isStandalone()) return;
+  var ua=navigator.userAgent||"";
+  var isIOS=/iPhone|iPad|iPod/.test(ua) ||
+    (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+  var isSafari=/Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+  var isChrome=/Chrome|Chromium/.test(ua) && !/Edg|OPR/.test(ua);
+  var text=document.getElementById("installText");
+  if(isIOS && !isSafari){
+    text.textContent="iPhone・iPadでは、Safariでこのページを開いてから、共有ボタン（□に↑）→「ホーム画面に追加」を押してください。";
+  }else if(isIOS || isSafari){
+    text.textContent="Safariの共有ボタン（□に↑）を押して、「ホーム画面に追加」を選んでください。";
+  }else if(isChrome){
+    text.textContent=deferredInstall
+      ? "下の「インストールする」を押すと、ホーム画面に追加できます。"
+      : "Chromeのメニュー（︙）から「アプリをインストール」または「ホーム画面に追加」を選んでください。";
+  }else{
+    text.textContent="ブラウザのメニューから「ホーム画面に追加」または「インストール」を選んでください。";
+  }
+  document.getElementById("installBox").hidden=false;
+}
+document.getElementById("installClose").addEventListener("click",function(){
+  document.getElementById("installBox").hidden=true; });
+document.getElementById("installBtn").addEventListener("click",function(){
+  if(!deferredInstall) return;
+  deferredInstall.prompt();
+  deferredInstall.userChoice.then(function(){ deferredInstall=null;
+    document.getElementById("installBox").hidden=true; });
+});
+
+/* 初期化 */
+document.getElementById("addChildBtn").addEventListener("click",function(){ openChildSheet(null); });
+document.getElementById("fabAdd").addEventListener("click",function(){
+  openRecordSheet(null, filterChild!=="all"?filterChild:null); });
+document.getElementById("yearSel").addEventListener("change",function(e){
+  filterYear=e.target.value; renderRecords(); });
+document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeSheet(); });
+render();
+showInstall();
+</script>
+</body>
+</html>
